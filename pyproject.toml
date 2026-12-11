@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-regress"
+version = "1.0.0"
+description = "Prompt & eval regression diffing, flakiness detection, and CI gating for AI coding agents and LLM suites."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Andrew Antoshkin", email = "andrew.antoshkin@gmail.com"},
+]
+keywords = ["llm", "evals", "prompt-engineering", "regression-testing", "design-systems", "ai-agents", "ci"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://antoshkin.tech/en/prompt-regress"
+Repository = "https://github.com/AndrewAntoshkin/prompt-regress"
+Issues = "https://github.com/AndrewAntoshkin/prompt-regress/issues"
+
+[project.scripts]
+prompt-regress = "prompt_regress.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

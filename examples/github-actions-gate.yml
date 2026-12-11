@@ -1,0 +1,55 @@
+# Example GitHub Actions workflow: fail PRs on prompt regressions & post a PR comment
+name: Prompt Regression Gate
+
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "CLAUDE.md"
+      - "DESIGN.md"
+      - ".cursor/rules/**"
+
+permissions:
+  pull-requests: write
+
+jobs:
+  regress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install prompt-regress
+        run: pip install git+https://github.com/AndrewAntoshkin/prompt-regress.git
+
+      - name: Run eval regression gate & generate PR comment
+        id: gate
+        continue-on-error: true
+        run: |
+          prompt-regress gate runs/baseline.json runs/candidate.json \
+            --before-prompt prompts/baseline.md \
+            --after-prompt prompts/candidate.md \
+            --max-regressions 0 \
+            --max-token-increase 15 \
+            --format github-md \
+            --out pr-comment.md
+
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('pr-comment.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+      - name: Enforce gate exit status
+        if: steps.gate.outcome == 'failure'
+        run: exit 1
